@@ -5,13 +5,12 @@
 (() => {
 'use strict';
 
-// 서버 한도. 지우면서 다음 쪽을 받으면 번호가 밀려 건너뛰는 기사가 생기므로 한 번에 넉넉히 받는다.
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 20;
 
 const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 
-const state = { page: 0, total: 0, shown: 0, events: [] };
+const state = { page: 0, total: 0, q: '', events: [] };
 
 const say = (msg, tone) => { const s = $('status'); s.textContent = msg; s.dataset.tone = tone ?? ''; };
 
@@ -118,9 +117,8 @@ function item(a) {
     del.disabled = true;
     try {
       await post({ action: 'dismiss', id: a.id });
-      li.remove();
-      state.total -= 1; state.shown -= 1;
-      renderCount();
+      // 지운 자리는 다음 쪽 기사가 채우므로 이 쪽을 다시 받는다
+      await loadPage(state.page);
       say('기사를 삭제했습니다.', 'ok');
     } catch (e) {
       say(e.message, 'bad');
@@ -131,30 +129,81 @@ function item(a) {
   return li;
 }
 
-function renderCount() {
-  $('newsCount').textContent = state.total ? String(state.total) : '';
-  $('empty').hidden = state.total > 0;
-  $('more').hidden = state.shown >= state.total;
+const pageCount = () => Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+
+/* 처음·끝 쪽과 지금 쪽 앞뒤 두 쪽만 보이고 나머지는 … 로 줄인다 */
+function pageNumbers(cur, last) {
+  const keep = new Set([0, last, cur - 2, cur - 1, cur, cur + 1, cur + 2]);
+  const out = [];
+  for (let i = 0; i <= last; i += 1) {
+    if (keep.has(i)) out.push(i);
+    else if (out[out.length - 1] !== null) out.push(null);
+  }
+  return out;
 }
 
-async function loadPage(page) {
-  const r = await request(`/api/admin/news?page=${page}&size=${PAGE_SIZE}`);
-  state.page = page;
-  state.total = r.total ?? 0;
-  if (page === 0) { $('list').replaceChildren(); state.shown = 0; }
-  for (const a of r.items ?? []) {
-    if ($('list').querySelector(`[data-id="${a.id}"]`)) continue;
-    $('list').append(item(a));
-    state.shown += 1;
+function renderPager() {
+  const nav = $('pager');
+  const last = pageCount() - 1;
+  nav.hidden = last === 0;
+  if (nav.hidden) return nav.replaceChildren();
+
+  const btn = (label, page, title) => {
+    const b = el('button', 'btn btn--ghost', label);
+    b.type = 'button';
+    if (title) b.setAttribute('aria-label', title);
+    if (page === state.page) b.setAttribute('aria-current', 'page');
+    b.disabled = page < 0 || page > last || page === state.page;
+    b.addEventListener('click', () => go(page));
+    return b;
+  };
+  const parts = [btn('‹', state.page - 1, '이전 쪽')];
+  for (const n of pageNumbers(state.page, last)) {
+    parts.push(n === null ? el('span', 'pager__gap', '…') : btn(String(n + 1), n, `${n + 1}쪽`));
   }
+  parts.push(btn('›', state.page + 1, '다음 쪽'));
+  nav.replaceChildren(...parts);
+}
+
+function renderCount() {
+  $('newsCount').textContent = state.total ? String(state.total) : '';
+  $('empty').textContent = state.q ? `'${state.q}' 로 찾은 기사가 없습니다.` : '모은 기사가 없습니다.';
+  $('empty').hidden = state.total > 0;
+  renderPager();
+}
+
+// 검색어를 빨리 바꾸면 앞선 응답이 늦게 와 덮을 수 있어 마지막 요청만 그린다
+let loadSeq = 0;
+async function loadPage(page) {
+  const seq = ++loadSeq;
+  const q = state.q ? `&q=${encodeURIComponent(state.q)}` : '';
+  const r = await request(`/api/admin/news?page=${page}&size=${PAGE_SIZE}${q}`);
+  if (seq !== loadSeq) return;
+  state.total = r.total ?? 0;
+  // 마지막 쪽의 마지막 기사를 지우면 빈 쪽이 되므로 앞 쪽으로 간다
+  if (!(r.items ?? []).length && page > 0 && state.total > 0) return loadPage(pageCount() - 1);
+  state.page = page;
+  $('list').replaceChildren(...(r.items ?? []).map(item));
   renderCount();
 }
 
-$('more').addEventListener('click', async () => {
-  $('more').disabled = true;
-  try { await loadPage(state.page + 1); }
-  catch (e) { say(e.message, 'bad'); }
-  finally { $('more').disabled = false; }
+async function go(page) {
+  try {
+    await loadPage(page);
+    $('list').closest('section')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (e) { say(e.message, 'bad'); }
+}
+
+$('searchForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  state.q = $('q').value.trim();
+  say('');
+  await go(0);
+});
+
+// 검색창의 × 로 비우면 바로 전체 목록으로 돌아간다
+$('q').addEventListener('search', () => {
+  if ($('q').value.trim() === '' && state.q) $('searchForm').requestSubmit();
 });
 
 $('collect').addEventListener('click', async () => {

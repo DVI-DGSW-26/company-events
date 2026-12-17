@@ -1,7 +1,7 @@
 /**
  * /api/admin/news — 서버가 모은 회사 관련 기사 (구글 뉴스 검색)
  *
- *   GET  ?page=&size=                    목록 (지우지 않은 것, 최신 보도순)
+ *   GET  ?page=&size=&q=                 목록 (지우지 않은 것, 최신 보도순, q 는 제목·언론사 검색)
  *   POST { action: 'dismiss', id }       삭제 — 서버는 표시만 남겨 다시 수집하지 않는다
  *   POST { action: 'attach', id, eventId }  행사 언론기사 목록 끝에 붙인다
  *   POST { action: 'collect' }           지금 바로 수집
@@ -25,7 +25,7 @@ export default async function handler(req) {
   if (req.method === 'GET') {
     const q = new URL(req.url).searchParams;
     try {
-      return apiJson(await call('/news', { token, search: { page: q.get('page'), size: q.get('size') } }));
+      return apiJson(await call('/news', { token, search: { page: q.get('page'), size: q.get('size'), q: q.get('q') } }));
     } catch (e) { return fail(e); }
   }
   if (req.method !== 'POST') return json({ error: 'GET 또는 POST 로 요청해 주세요.' }, 405);
