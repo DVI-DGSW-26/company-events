@@ -597,6 +597,7 @@ function showAccount() {
         document.body.dataset.admin = '1';
         $('navNew').hidden = false;
         $('navManage').hidden = false;
+        $('navNews').hidden = false;
         $('newEvent').hidden = false;
         if (painted) renderList();   // 관리 열을 다시 그린다 (아직 안 그렸으면 첫 그리기가 맡는다)
       }

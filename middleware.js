@@ -14,6 +14,9 @@ export const config = {
   matcher: ['/((?!api/auth|login\\.html|_vercel|favicon\\.ico).*)'],
 };
 
+/** 관리자만 여는 화면. 수집 기사는 오탐을 거르기 전 목록이라 직원 전체에 보일 것이 아니다. */
+const ADMIN_PAGES = new Set(['/admin.html', '/news.html']);
+
 export default async function middleware(req) {
   const session = await verifySession(readCookie(req, SESSION_COOKIE), process.env.SESSION_SECRET);
   const url = new URL(req.url);
@@ -21,7 +24,7 @@ export default async function middleware(req) {
   if (session) {
     // 편집 화면은 권한 있는 사람만 연다. (API 쪽에서도 다시 확인한다 —
     // 화면을 막는 것만으로는 주소를 직접 부르는 것을 못 막기 때문이다)
-    if (url.pathname === '/admin.html' && session.admin !== true) {
+    if (ADMIN_PAGES.has(url.pathname) && session.admin !== true) {
       return new Response(null, { status: 302, headers: { Location: '/?권한없음=1' } });
     }
     return next();
