@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수집 기사</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231B2428'/%3E%3Crect x='7' y='9' width='18' height='3' fill='%23E0530D'/%3E%3Crect x='7' y='15' width='18' height='2' fill='%238A949A'/%3E%3Crect x='7' y='20' width='12' height='2' fill='%238A949A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/admin.css">
+<link rel="stylesheet" href="assets/nav.css">
+</head>
+<body>
+
+<div class="app">
+<aside class="side-nav sidebar-scope">
+  <a class="side-nav__logo" href="/" title="행사 목록(홈)으로">
+    <span class="brand__mark" aria-hidden="true"></span>
+    <div class="side-nav__name">
+      <strong>행사 아카이브</strong>
+      <span class="brand__org">주식회사 디비전</span>
+    </div>
+  </a>
+  <nav class="side-nav__list" aria-label="주 메뉴">
+    <a class="side-nav__item" href="/" title="행사 목록"><svg class="side-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/></svg><span>행사 목록</span></a>
+    <a class="side-nav__item" id="navNew" href="/admin.html#new" title="행사 등록"><svg class="side-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg><span>행사 등록</span></a>
+    <a class="side-nav__item" id="navManage" href="/admin.html" title="행사 관리"><svg class="side-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg><span>행사 관리</span></a>
+    <a class="side-nav__item" id="navNews" aria-current="page" href="/news.html" title="수집 기사"><svg class="side-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg><span>수집 기사</span></a>
+  </nav>
+</aside>
+
+<div class="app__col">
+<header class="top">
+  <h1 class="top__title">수집 기사</h1>
+  <p class="who" id="who"></p>
+</header>
+
+<main class="shell">
+  <section class="edit news">
+    <div class="block__bar">
+      <h2>네이버 뉴스에서 모은 회사 기사 <span class="cnt" id="newsCount"></span></h2>
+      <button class="btn btn--ghost" id="collect" type="button">지금 수집</button>
+    </div>
+    <p class="hint">
+      매일 아침 한 번 회사 관련 기사를 모읍니다. 이름이 같은 게임 기사 등이 섞일 수 있으니 <b>아닌 기사는 삭제</b>해 주세요.
+      삭제한 기사는 다시 수집되지 않습니다. 행사와 관련된 기사는 행사를 골라 <b>붙이면</b> 그 행사의 언론기사에 추가됩니다.
+    </p>
+    <span class="status" id="status"></span>
+    <ul class="news__list" id="list"></ul>
+    <p class="empty" id="empty" hidden>모은 기사가 없습니다.</p>
+    <div class="news__more"><button class="btn btn--ghost" id="more" type="button" hidden>더 보기</button></div>
+  </section>
+</main>
+</div><!-- /app__col -->
+</div><!-- /app -->
+
+<script src="assets/news.js"></script>
+<!-- 사내 공통 "서비스 이동" 버튼(왼쪽 아래). 서비스 목록은 서비스 허브(dvi-service-hub)가 관리한다. -->
+<script src="https://api.dvi-ind.com/static/switcher/switcher.js" defer></script>
+</body>
+</html>
