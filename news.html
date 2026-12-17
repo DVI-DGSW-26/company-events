@@ -45,10 +45,14 @@
       매일 아침 한 번 회사 관련 기사를 모읍니다. 이름이 같은 게임 기사 등이 섞일 수 있으니 <b>아닌 기사는 삭제</b>해 주세요.
       삭제한 기사는 다시 수집되지 않습니다. 행사와 관련된 기사는 행사를 골라 <b>붙이면</b> 그 행사의 언론기사에 추가됩니다.
     </p>
+    <form class="news__search" id="searchForm" role="search">
+      <input type="search" id="q" maxlength="100" placeholder="제목·언론사로 찾기" aria-label="기사 검색">
+      <button class="btn btn--ghost" type="submit">검색</button>
+    </form>
     <span class="status" id="status"></span>
     <ul class="news__list" id="list"></ul>
     <p class="empty" id="empty" hidden>모은 기사가 없습니다.</p>
-    <div class="news__more"><button class="btn btn--ghost" id="more" type="button" hidden>더 보기</button></div>
+    <nav class="pager" id="pager" aria-label="쪽 이동" hidden></nav>
   </section>
 </main>
 </div><!-- /app__col -->
