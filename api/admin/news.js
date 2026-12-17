@@ -1,5 +1,5 @@
 /**
- * /api/admin/news — 서버가 모은 회사 관련 기사 (네이버 뉴스 검색)
+ * /api/admin/news — 서버가 모은 회사 관련 기사 (구글 뉴스 검색)
  *
  *   GET  ?page=&size=                    목록 (지우지 않은 것, 최신 보도순)
  *   POST { action: 'dismiss', id }       삭제 — 서버는 표시만 남겨 다시 수집하지 않는다
